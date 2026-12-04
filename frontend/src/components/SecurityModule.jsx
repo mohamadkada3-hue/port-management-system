@@ -83,7 +83,6 @@ export default function SecurityModule({ token }) {
         </div>
       )}
 
-      {/api}
       <div style={{ display: 'flex', gap: '10px' }}>
         <button
           onClick={() => setSubTab('templates')}

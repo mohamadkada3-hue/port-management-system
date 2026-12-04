@@ -115,7 +115,6 @@ export default function EquipmentModule({ token }) {
         </div>
       )}
 
-      {/api}
       <div style={st.card}>
         <h4 style={st.cardTitle}><Wrench size={18} /> تسجيل معدة أو آلية مرفئية جديدة</h4>
         <form onSubmit={handleAddEquipment} style={st.row}>
@@ -163,7 +162,6 @@ export default function EquipmentModule({ token }) {
         </form>
       </div>
 
-      {/api}
       <div style={st.card}>
         <h4 style={st.cardTitle}>أسطول المعدات والآليات ({equipmentList.length})</h4>
         <div style={{ overflowX: 'auto' }}>
@@ -237,7 +235,6 @@ export default function EquipmentModule({ token }) {
         </div>
       </div>
 
-      {/api}
       <div style={st.card}>
         <h4 style={st.cardTitle}><Clock size={18} /> قيد ساعات تشغيل معدة على بوليصة شحن</h4>
         <form onSubmit={handleLogHours} style={{ ...st.row, marginBottom: '20px' }}>

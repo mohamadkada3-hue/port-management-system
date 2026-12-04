@@ -20,6 +20,8 @@ import GatesModule from './components/GatesModule';
 import EquipmentModule from './components/EquipmentModule';
 import SecurityModule from './components/SecurityModule';
 import UsersModule from './components/UsersModule';
+import ProfileModal from './components/ProfileModal';
+import { KeyRound } from 'lucide-react';
 
 const API_URL = '/api';
 
@@ -48,6 +50,7 @@ export default function App() {
   const [token, setToken] = useState(localStorage.getItem('port_token') || '');
   const [user, setUser] = useState(JSON.parse(localStorage.getItem('port_user') || 'null'));
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [showProfileModal, setShowProfileModal] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -159,7 +162,7 @@ export default function App() {
   }
 
   const currentRole =
-    user.username === 'admin'
+    (user.username === 'admin' || user.id === 1)
       ? 'SUPER_ADMIN'
       : (user.role_code || user.role || '');
 
@@ -212,6 +215,27 @@ export default function App() {
           <div style={{ fontSize: '11px', color: '#38bdf8', marginBottom: '10px' }}>
             {user.role_name || currentRole}
           </div>
+                    <button
+            onClick={() => setShowProfileModal(true)}
+            style={{
+              width: "100%",
+              padding: "8px",
+              marginBottom: "8px",
+              borderRadius: "6px",
+              border: "1px solid #334155",
+              backgroundColor: "#1e293b",
+              color: "#e2e8f0",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "6px",
+              cursor: "pointer",
+              fontSize: "13px"
+            }}
+          >
+            <KeyRound size={15} />
+            <span>إعدادات الحساب</span>
+          </button>
           <button onClick={handleLogout} style={styles.logoutBtn}>
             <LogOut size={16} />
             <span>تسجيل الخروج</span>
@@ -264,6 +288,20 @@ export default function App() {
           <UsersModule token={token} />
         ) : null}
       </main>
+
+      {showProfileModal && (
+        <ProfileModal
+          user={user}
+          token={token}
+          onClose={() => setShowProfileModal(false)}
+          onProfileUpdated={(newToken, updatedUser) => {
+            localStorage.setItem("port_token", newToken);
+            localStorage.setItem("port_user", JSON.stringify(updatedUser));
+            setToken(newToken);
+            setUser(updatedUser);
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -88,4 +88,89 @@ router.patch('/:id/toggle-status', authenticate, authorizeRoles('SUPER_ADMIN'), 
     }
 });
 
+
+router.put("/me/profile", authenticate, async (req, res) => {
+    const { currentPassword, newUsername, newPassword } = req.body;
+    if (!currentPassword) {
+        return res.status(400).json({ message: "يرجى إدخال كلمة المرور الحالية للتأكيد" });
+    }
+    if (!newUsername && !newPassword) {
+        return res.status(400).json({ message: "يرجى إدخال اسم مستخدم جديد أو كلمة مرور جديدة" });
+    }
+    if (newPassword && newPassword.length < 6) {
+        return res.status(400).json({ message: "كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل" });
+    }
+
+    const client = await pool.connect();
+    try {
+        await client.query("BEGIN");
+        const userRes = await client.query(
+            `SELECT u.id, u.username, u.password_hash, u.full_name, r.code AS role_code, r.name_ar AS role_name
+             FROM users u LEFT JOIN roles r ON u.role_id = r.id WHERE u.id = $1`,
+            [req.user.id]
+        );
+        if (userRes.rows.length === 0) throw new Error("المستخدم غير موجود");
+        const currentUser = userRes.rows[0];
+
+        const validPass = await bcrypt.compare(currentPassword, currentUser.password_hash);
+        if (!validPass) {
+            await client.query("ROLLBACK");
+            return res.status(401).json({ message: "كلمة المرور الحالية غير صحيحة" });
+        }
+
+        const finalUsername = newUsername ? newUsername.trim() : currentUser.username;
+        if (finalUsername !== currentUser.username) {
+            const dupCheck = await client.query("SELECT id FROM users WHERE username = $1 AND id != $2", [finalUsername, req.user.id]);
+            if (dupCheck.rows.length > 0) {
+                await client.query("ROLLBACK");
+                return res.status(409).json({ message: "اسم المستخدم الجديد مستخدم بالفعل من قبل موظف آخر" });
+            }
+        }
+
+        const finalHash = newPassword ? await bcrypt.hash(newPassword, 10) : currentUser.password_hash;
+        await client.query(
+            "UPDATE users SET username = $1, password_hash = $2 WHERE id = $3",
+            [finalUsername, finalHash, req.user.id]
+        );
+
+        const roleCode = currentUser.role_code || req.user.role || (currentUser.username === "admin" ? "SUPER_ADMIN" : "");
+        const jwt = require("jsonwebtoken");
+        const newToken = jwt.sign(
+            { id: currentUser.id, username: finalUsername, role: roleCode },
+            process.env.JWT_SECRET,
+            { expiresIn: "12h" }
+        );
+
+        await logAudit(
+            client,
+            req.user.id,
+            "UPDATE_PROFILE",
+            "users",
+            req.user.id,
+            { username: currentUser.username },
+            { username: finalUsername, password_changed: Boolean(newPassword) },
+            req.ip
+        );
+        await client.query("COMMIT");
+
+        res.json({
+            message: "تم تحديث بيانات الحساب بنجاح",
+            token: newToken,
+            user: {
+                id: currentUser.id,
+                username: finalUsername,
+                full_name: currentUser.full_name,
+                role: roleCode,
+                role_code: roleCode,
+                role_name: currentUser.role_name
+            }
+        });
+    } catch (err) {
+        await client.query("ROLLBACK");
+        res.status(500).json({ message: err.message || "حدث خطأ أثناء تحديث الحساب" });
+    } finally {
+        client.release();
+    }
+});
+
 module.exports = router;

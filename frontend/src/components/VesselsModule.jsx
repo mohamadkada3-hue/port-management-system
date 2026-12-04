@@ -85,7 +85,6 @@ export default function VesselsModule({ token, onDataChanged }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      {/api}
       <div style={st.tabBar}>
         <button onClick={() => setSubTab('voyages')} style={subTab === 'voyages' ? st.activeTab : st.tab}>
           <CalendarClock size={18} /> جدول الرحلات والرسو ({voyages.length})
@@ -108,7 +107,6 @@ export default function VesselsModule({ token, onDataChanged }) {
         </div>
       )}
 
-      {/api}
       {subTab === 'voyages' && (
         <>
           <div style={st.card}>
@@ -187,7 +185,6 @@ export default function VesselsModule({ token, onDataChanged }) {
         </>
       )}
 
-      {/api}
       {subTab === 'berths' && (
         <>
           <div style={st.card}>
@@ -236,7 +233,6 @@ export default function VesselsModule({ token, onDataChanged }) {
         </>
       )}
 
-      {/api}
       {subTab === 'vessels' && (
         <>
           <div style={st.card}>
