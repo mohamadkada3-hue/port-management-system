@@ -64,6 +64,26 @@ export default function App() {
   });
 
   useEffect(() => {
+    if (!token) return;
+    const origFetch = window.fetch;
+    window.fetch = async (...args) => {
+      const response = await origFetch(...args);
+      const url = typeof args[0] === "string" ? args[0] : (args[0]?.url || "");
+      if (response.status === 401 && url.includes("/api/") && !url.includes("/auth/login")) {
+        handleLogout();
+      }
+      return response;
+    };
+    const interval = setInterval(() => {
+      fetchStats();
+    }, 5000);
+    return () => {
+      window.fetch = origFetch;
+      clearInterval(interval);
+    };
+  }, [token]);
+
+  useEffect(() => {
     if (token) {
       fetchStats();
     }
