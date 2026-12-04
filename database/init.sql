@@ -170,6 +170,7 @@ CREATE TABLE invoices (
     tax_amount DECIMAL(14,2) DEFAULT 0,
     total_amount DECIMAL(14,2) NOT NULL,
     payment_status VARCHAR(20) DEFAULT 'UNPAID' CHECK (payment_status IN ('UNPAID', 'PAID', 'CANCELLED')),
+    currency VARCHAR(10) DEFAULT 'USD',
     paid_at TIMESTAMP,
     issued_by UUID REFERENCES users(id),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
