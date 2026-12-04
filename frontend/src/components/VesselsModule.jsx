@@ -4,7 +4,7 @@ import { Anchor, Ship, CalendarClock, PlusCircle, CheckCircle2, Navigation } fro
 const API_URL = '/api/marine';
 
 export default function VesselsModule({ token, onDataChanged }) {
-  const [subTab, setSubTab] = useState('voyages'); /api
+  const [subTab, setSubTab] = useState('voyages');
   const [berths, setBerths] = useState([]);
   const [vessels, setVessels] = useState([]);
   const [voyages, setVoyages] = useState([]);
