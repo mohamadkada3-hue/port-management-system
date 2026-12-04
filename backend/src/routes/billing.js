@@ -10,7 +10,6 @@ async function logAudit(client, userId, action, tableName, recordId, oldVal, new
     );
 }
 
-// 1. جلب بنود التعرفة المعتمدة
 router.get('/tariffs', authenticate, async(req, res) => {
     try {
         const result = await pool.query(`SELECT * FROM tariff_rates ORDER BY id ASC`);
@@ -20,7 +19,6 @@ router.get('/tariffs', authenticate, async(req, res) => {
     }
 });
 
-// 2. إضافة بند تعرفة جديد مع العملة
 router.post('/tariffs', authenticate, authorizeRoles('SUPER_ADMIN', 'ACCOUNTANT'), async(req, res) => {
     const { service_code, description_ar, unit_type, rate_amount, currency, free_grace_days, overdue_multiplier } = req.body;
     const curr = currency === 'SYP' ? 'SYP' : 'USD';
@@ -43,7 +41,6 @@ router.post('/tariffs', authenticate, authorizeRoles('SUPER_ADMIN', 'ACCOUNTANT'
     }
 });
 
-// 3. جلب البوالص المتاحة لإصدار فواتير لها
 router.get('/billable-manifests', authenticate, async(req, res) => {
     try {
         const result = await pool.query(`
@@ -61,7 +58,6 @@ router.get('/billable-manifests', authenticate, async(req, res) => {
     }
 });
 
-// 4. جلب كافة الفواتير مع بنودها
 router.get('/invoices', authenticate, async(req, res) => {
     try {
         const result = await pool.query(`
@@ -84,7 +80,6 @@ router.get('/invoices', authenticate, async(req, res) => {
     }
 });
 
-// 5. إصدار فاتورة جديدة لبوليصة مع العملة (USD / SYP)
 router.post('/invoices', authenticate, authorizeRoles('SUPER_ADMIN', 'ACCOUNTANT'), async(req, res) => {
     const { manifest_id, tax_rate, currency, items } = req.body;
     if (!manifest_id || !Array.isArray(items) || items.length === 0) {
@@ -141,7 +136,6 @@ router.post('/invoices', authenticate, authorizeRoles('SUPER_ADMIN', 'ACCOUNTANT
     }
 });
 
-// 6. تحصيل / إلغاء فاتورة
 router.patch('/invoices/:id/status', authenticate, authorizeRoles('SUPER_ADMIN', 'ACCOUNTANT'), async(req, res) => {
     const { id } = req.params;
     const { payment_status } = req.body;

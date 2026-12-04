@@ -10,7 +10,6 @@ async function logAudit(client, userId, action, tableName, recordId, oldVal, new
     );
 }
 
-// 1. جلب كافة قوالب التصاريح (النشطة والموقوفة)
 router.get('/templates', authenticate, async(req, res) => {
     try {
         const result = await pool.query(`SELECT * FROM pass_templates ORDER BY id ASC`);
@@ -20,7 +19,6 @@ router.get('/templates', authenticate, async(req, res) => {
     }
 });
 
-// 2. إنشاء قالب تصريح ديناميكي جديد
 router.post('/templates', authenticate, authorizeRoles('SUPER_ADMIN'), async(req, res) => {
     const { code, title_ar, requires_customs_clearance, requires_payment } = req.body;
     if (!code || !title_ar) {
@@ -51,7 +49,6 @@ router.post('/templates', authenticate, authorizeRoles('SUPER_ADMIN'), async(req
     }
 });
 
-// 3. تفعيل أو إيقاف قالب تصريح
 router.patch('/templates/:id/toggle', authenticate, authorizeRoles('SUPER_ADMIN'), async(req, res) => {
     const { id } = req.params;
     const client = await pool.connect();
@@ -76,7 +73,6 @@ router.patch('/templates/:id/toggle', authenticate, authorizeRoles('SUPER_ADMIN'
     }
 });
 
-// 4. جلب سجل التدقيق الأمني (Audit Logs)
 router.get('/audit-logs', authenticate, authorizeRoles('SUPER_ADMIN', 'GATE_SECURITY'), async(req, res) => {
     try {
         const result = await pool.query(`

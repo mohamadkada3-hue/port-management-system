@@ -3,7 +3,6 @@ const router = express.Router();
 const pool = require('../config/db');
 const { authenticate, authorizeRoles } = require('../middlewares/auth');
 
-// دالة مساعدة لتسجيل الحركة في سجل التدقيق الحكومي
 async function logAudit(client, userId, action, tableName, recordId, oldVal, newVal, ip) {
     await client.query(
         `INSERT INTO audit_logs (user_id, action, table_name, record_id, old_values, new_values, ip_address)
@@ -11,7 +10,6 @@ async function logAudit(client, userId, action, tableName, recordId, oldVal, new
     );
 }
 
-// 1. جلب جميع الأرصفة
 router.get('/berths', authenticate, async(req, res) => {
     try {
         const result = await pool.query('SELECT * FROM berths ORDER BY berth_number ASC');
@@ -21,7 +19,6 @@ router.get('/berths', authenticate, async(req, res) => {
     }
 });
 
-// 2. إضافة رصيف جديد
 router.post('/berths', authenticate, authorizeRoles('SUPER_ADMIN', 'MARINE_OPS'), async(req, res) => {
     const { berth_number, max_length_meters, max_draft_meters } = req.body;
     const client = await pool.connect();
@@ -42,7 +39,6 @@ router.post('/berths', authenticate, authorizeRoles('SUPER_ADMIN', 'MARINE_OPS')
     }
 });
 
-// 3. جلب جميع السفن
 router.get('/vessels', authenticate, async(req, res) => {
     try {
         const result = await pool.query('SELECT * FROM vessels ORDER BY name ASC');
@@ -52,7 +48,6 @@ router.get('/vessels', authenticate, async(req, res) => {
     }
 });
 
-// 4. إضافة سفينة جديدة
 router.post('/vessels', authenticate, authorizeRoles('SUPER_ADMIN', 'MARINE_OPS'), async(req, res) => {
     const { imo_number, name, flag_country, length_meters, draft_meters, gross_tonnage } = req.body;
     const client = await pool.connect();
@@ -73,7 +68,6 @@ router.post('/vessels', authenticate, authorizeRoles('SUPER_ADMIN', 'MARINE_OPS'
     }
 });
 
-// 5. جلب الرحلات البحرية مع بيانات السفينة والرصيف
 router.get('/voyages', authenticate, async(req, res) => {
     try {
         const result = await pool.query(`
@@ -89,14 +83,12 @@ router.get('/voyages', authenticate, async(req, res) => {
     }
 });
 
-// 6. جدولة رحلة بحرية وتخصيص رصيف (مع التحقق الهندسي للطول والغاطس)
 router.post('/voyages', authenticate, authorizeRoles('SUPER_ADMIN', 'MARINE_OPS'), async(req, res) => {
     const { voyage_number, vessel_id, berth_id, eta, pilotage_used, towage_count } = req.body;
     const client = await pool.connect();
     try {
         await client.query('BEGIN');
 
-        // فحص ملاءمة السفينة للرصيف المختار
         const vesselRes = await client.query('SELECT * FROM vessels WHERE id = $1', [vessel_id]);
         const berthRes = await client.query('SELECT * FROM berths WHERE id = $1', [berth_id]);
 
@@ -132,10 +124,9 @@ router.post('/voyages', authenticate, authorizeRoles('SUPER_ADMIN', 'MARINE_OPS'
     }
 });
 
-// 7. تحديث حالة الرحلة (تأكيد الرسو الفعلي أو المغادرة)
 router.patch('/voyages/:id/status', authenticate, authorizeRoles('SUPER_ADMIN', 'MARINE_OPS'), async(req, res) => {
     const { id } = req.params;
-    const { status } = req.body; // 'BERTHED' أو 'DEPARTED'
+    const { status } = req.body;
     const client = await pool.connect();
     try {
         await client.query('BEGIN');

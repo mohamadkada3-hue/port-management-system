@@ -158,16 +158,13 @@ export default function App() {
     );
   }
 
-  // استخراج رمز الدور الفعلي للموظف
   const currentRole =
     user.username === 'admin'
       ? 'SUPER_ADMIN'
       : (user.role_code || user.role || '');
 
-  // تصفية التبويبات الظاهرة في القائمة الجانبية حسب دور الموظف
   const visibleModules = MODULES.filter((mod) => mod.roles.includes(currentRole));
 
-  // التأكد أن التبويب النشط مسموح به، وإلا العودة للوحة القيادة
   const isTabAllowed = visibleModules.some((m) => m.id === activeTab);
   const currentTab = isTabAllowed ? activeTab : 'dashboard';
 

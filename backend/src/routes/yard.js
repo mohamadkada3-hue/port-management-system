@@ -10,7 +10,6 @@ async function logAudit(client, userId, action, tableName, recordId, oldVal, new
     );
 }
 
-// 1. جلب مناطق التخزين (الساحات والمستودعات والصوامع) مع نسب الإشغال الحية
 router.get('/zones', authenticate, async(req, res) => {
     try {
         const result = await pool.query(`
@@ -26,7 +25,6 @@ router.get('/zones', authenticate, async(req, res) => {
     }
 });
 
-// 2. إضافة ساحة حاويات أو مستودع أو صومعة
 router.post('/zones', authenticate, authorizeRoles('SUPER_ADMIN', 'YARD_PLANNER'), async(req, res) => {
     const { code, name_ar, zone_type, total_area_sqm } = req.body;
     const client = await pool.connect();
@@ -47,7 +45,6 @@ router.post('/zones', authenticate, authorizeRoles('SUPER_ADMIN', 'YARD_PLANNER'
     }
 });
 
-// 3. جلب الحاويات المخزنة في الساحات مع بيانات البوليصة والرحلة
 router.get('/containers', authenticate, async(req, res) => {
     try {
         const result = await pool.query(`
@@ -67,7 +64,6 @@ router.get('/containers', authenticate, async(req, res) => {
     }
 });
 
-// 4. تفريغ وتسكين حاوية جديدة (مع ربط البوليصة ومنع تضارب الإحداثي الشبكي)
 router.post('/containers', authenticate, authorizeRoles('SUPER_ADMIN', 'YARD_PLANNER'), async(req, res) => {
     const { container_number, size_type, voyage_id, zone_id, grid_location, weight_tons, bl_number, consignee_name } = req.body;
     const client = await pool.connect();
@@ -111,7 +107,6 @@ router.post('/containers', authenticate, authorizeRoles('SUPER_ADMIN', 'YARD_PLA
     }
 });
 
-// 5. جلب البضائع العامة والسائبة
 router.get('/bulk', authenticate, async(req, res) => {
     try {
         const result = await pool.query(`
@@ -131,7 +126,6 @@ router.get('/bulk', authenticate, async(req, res) => {
     }
 });
 
-// 6. تسجيل تفريغ وتخزين بضاعة سائبة أو عامة
 router.post('/bulk', authenticate, authorizeRoles('SUPER_ADMIN', 'YARD_PLANNER'), async(req, res) => {
     const { bl_number, consignee_name, description_ar, voyage_id, zone_id, initial_weight_tons, occupied_area_sqm } = req.body;
     const client = await pool.connect();

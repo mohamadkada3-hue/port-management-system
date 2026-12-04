@@ -10,7 +10,6 @@ async function logAudit(client, userId, action, tableName, recordId, oldVal, new
     );
 }
 
-// 1. جلب كافة البوالص الجمركية مع تفاصيل السفينة والحاويات والبضائع التابعة لها
 router.get('/manifests', authenticate, async(req, res) => {
     try {
         const result = await pool.query(`
@@ -34,7 +33,6 @@ router.get('/manifests', authenticate, async(req, res) => {
     }
 });
 
-// 2. تحديث الحالة الجمركية للبوليصة (قيد المعاينة / إفراج جمركي / حجز)
 router.patch('/manifests/:id/status', authenticate, authorizeRoles('SUPER_ADMIN', 'CUSTOMS'), async(req, res) => {
     const { id } = req.params;
     const { customs_status } = req.body;
@@ -67,13 +65,11 @@ router.patch('/manifests/:id/status', authenticate, authorizeRoles('SUPER_ADMIN'
             ]
         );
 
-        // إذا تم الإفراج الجمركي، يتم تحويل حاويات البوليصة في الساحة إلى "جاهزة للبوابة"
         if (isCleared) {
             await client.query(
                 `UPDATE containers SET status = 'READY_FOR_GATE' WHERE manifest_id = $1 AND status = 'IN_YARD'`, [id]
             );
         } else if (oldManifest.customs_status === 'CLEARED') {
-            // في حال التراجع عن الإفراج أو وضع حجز، تعود الحاويات لحالة "في الساحة"
             await client.query(
                 `UPDATE containers SET status = 'IN_YARD' WHERE manifest_id = $1 AND status = 'READY_FOR_GATE'`, [id]
             );

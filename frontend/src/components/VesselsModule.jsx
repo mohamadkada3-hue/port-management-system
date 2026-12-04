@@ -4,13 +4,12 @@ import { Anchor, Ship, CalendarClock, PlusCircle, CheckCircle2, Navigation } fro
 const API_URL = '/api/marine';
 
 export default function VesselsModule({ token, onDataChanged }) {
-  const [subTab, setSubTab] = useState('voyages'); // voyages | berths | vessels
+  const [subTab, setSubTab] = useState('voyages'); /api
   const [berths, setBerths] = useState([]);
   const [vessels, setVessels] = useState([]);
   const [voyages, setVoyages] = useState([]);
   const [msg, setMsg] = useState({ type: '', text: '' });
 
-  // نماذج الإدخال
   const [berthForm, setBerthForm] = useState({ berth_number: '', max_length_meters: '', max_draft_meters: '' });
   const [vesselForm, setVesselForm] = useState({ imo_number: '', name: '', flag_country: '', length_meters: '', draft_meters: '', gross_tonnage: '' });
   const [voyageForm, setVoyageForm] = useState({ voyage_number: '', vessel_id: '', berth_id: '', eta: '', pilotage_used: true, towage_count: 1 });
@@ -86,7 +85,7 @@ export default function VesselsModule({ token, onDataChanged }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      {/* شريط التبويبات الفرعية */}
+      {/api}
       <div style={st.tabBar}>
         <button onClick={() => setSubTab('voyages')} style={subTab === 'voyages' ? st.activeTab : st.tab}>
           <CalendarClock size={18} /> جدول الرحلات والرسو ({voyages.length})
@@ -109,7 +108,7 @@ export default function VesselsModule({ token, onDataChanged }) {
         </div>
       )}
 
-      {/* 1. تبويب الرحلات البحرية */}
+      {/api}
       {subTab === 'voyages' && (
         <>
           <div style={st.card}>
@@ -188,7 +187,7 @@ export default function VesselsModule({ token, onDataChanged }) {
         </>
       )}
 
-      {/* 2. تبويب الأرصفة */}
+      {/api}
       {subTab === 'berths' && (
         <>
           <div style={st.card}>
@@ -237,7 +236,7 @@ export default function VesselsModule({ token, onDataChanged }) {
         </>
       )}
 
-      {/* 3. تبويب سجل السفن */}
+      {/api}
       {subTab === 'vessels' && (
         <>
           <div style={st.card}>

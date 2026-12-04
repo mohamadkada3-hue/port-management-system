@@ -11,7 +11,6 @@ async function logAudit(client, userId, action, tableName, recordId, oldVal, new
     );
 }
 
-// 1. جلب قائمة الأدوار الوظيفية المتاحة
 router.get('/roles', authenticate, authorizeRoles('SUPER_ADMIN'), async(req, res) => {
     try {
         const result = await pool.query(`SELECT id, code, name_ar FROM roles ORDER BY id ASC`);
@@ -21,7 +20,6 @@ router.get('/roles', authenticate, authorizeRoles('SUPER_ADMIN'), async(req, res
     }
 });
 
-// 2. جلب جميع حسابات الموظفين
 router.get('/', authenticate, authorizeRoles('SUPER_ADMIN'), async(req, res) => {
     try {
         const result = await pool.query(`
@@ -37,7 +35,6 @@ router.get('/', authenticate, authorizeRoles('SUPER_ADMIN'), async(req, res) => 
     }
 });
 
-// 3. إنشاء حساب موظف جديد
 router.post('/', authenticate, authorizeRoles('SUPER_ADMIN'), async(req, res) => {
     const { username, password, full_name, role_id } = req.body;
     if (!username || !password || !full_name || !role_id) {
@@ -66,7 +63,6 @@ router.post('/', authenticate, authorizeRoles('SUPER_ADMIN'), async(req, res) =>
     }
 });
 
-// 4. تفعيل أو تعطيل حساب موظف
 router.patch('/:id/toggle-status', authenticate, authorizeRoles('SUPER_ADMIN'), async(req, res) => {
     const { id } = req.params;
     if (String(id) === String(req.user.id)) {

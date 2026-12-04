@@ -10,7 +10,6 @@ async function logAudit(client, userId, action, tableName, recordId, oldVal, new
     );
 }
 
-// 1. جلب قوالب التصاريح النشطة
 router.get('/templates', authenticate, async(req, res) => {
     try {
         const result = await pool.query(
@@ -22,7 +21,6 @@ router.get('/templates', authenticate, async(req, res) => {
     }
 });
 
-// 2. جلب البوالص المتاحة للربط بالتصاريح
 router.get('/manifests', authenticate, async(req, res) => {
     try {
         const result = await pool.query(
@@ -36,7 +34,6 @@ router.get('/manifests', authenticate, async(req, res) => {
     }
 });
 
-// 3. جلب سجل تصاريح البوابات مع بيانات القبان
 router.get('/passes', authenticate, async(req, res) => {
     try {
         const result = await pool.query(`
@@ -65,7 +62,6 @@ router.get('/passes', authenticate, async(req, res) => {
     }
 });
 
-// 4. إصدار تصريح بوابة جديد مع التحقق من القيود الجمركية والمالية
 router.post('/passes', authenticate, authorizeRoles('SUPER_ADMIN', 'GATE_SECURITY'), async(req, res) => {
     const { template_id, manifest_id, driver_name, truck_plate, notes } = req.body;
     if (!template_id || !driver_name || !truck_plate) {
@@ -124,7 +120,6 @@ router.post('/passes', authenticate, authorizeRoles('SUPER_ADMIN', 'GATE_SECURIT
     }
 });
 
-// 5. تحديث حالة حركة التصريح (دخول / خروج)
 router.patch('/passes/:id/status', authenticate, authorizeRoles('SUPER_ADMIN', 'GATE_SECURITY'), async(req, res) => {
     const { id } = req.params;
     const { status } = req.body;
@@ -154,7 +149,6 @@ router.patch('/passes/:id/status', authenticate, authorizeRoles('SUPER_ADMIN', '
     }
 });
 
-// 6. تسجيل تذكرة ميزان القبان
 router.post('/weighbridge', authenticate, authorizeRoles('SUPER_ADMIN', 'GATE_SECURITY'), async(req, res) => {
     const { gate_pass_id, tare_weight_tons, gross_weight_tons } = req.body;
     const tare = parseFloat(tare_weight_tons);

@@ -9,7 +9,6 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// تهيئة حساب المدير الافتراضي تلقائياً عند التشغيل
 async function seedDefaultAdmin() {
     try {
         const userCheck = await pool.query("SELECT id FROM users WHERE username = 'admin'");
@@ -29,7 +28,6 @@ async function seedDefaultAdmin() {
     }
 }
 
-// 1. مسار تسجيل الدخول
 app.post('/api/auth/login', async(req, res) => {
     const { username, password } = req.body;
     try {
@@ -73,7 +71,6 @@ app.post('/api/auth/login', async(req, res) => {
     }
 });
 
-// 2. مسار إحصائيات لوحة التحكم الرئيسية
 app.get('/api/dashboard/stats', authenticate, async(req, res) => {
     try {
         const [vesselsRes, containersRes, bulkRes, usdRes, sypRes, passesRes] = await Promise.all([
@@ -98,7 +95,6 @@ app.get('/api/dashboard/stats', authenticate, async(req, res) => {
     }
 });
 
-// مسارات الأقسام
 const vesselsRoutes = require('./routes/vessels');
 app.use('/api/marine', vesselsRoutes);
 
