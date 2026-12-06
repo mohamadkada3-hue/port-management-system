@@ -21,6 +21,7 @@ jobs:
           echo "POSTGRES_DB=port_pms_db" >> .env
           echo "JWT_SECRET=test_secret_key" >> .env
           echo "NGROK_AUTHTOKEN=dummy_token" >> .env
+          echo "APP_DOMAIN=demo.example.com" >> .env
 
       - name: Validate Docker Compose configuration
         run: docker compose config

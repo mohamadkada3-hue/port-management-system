@@ -45,7 +45,7 @@ services:
     image: ngrok/ngrok:latest
     container_name: port_ngrok
     restart: unless-stopped
-    command: http --url=dismount-sanitizer-stalemate.ngrok-free.dev frontend:3000
+    command: http --url=${APP_DOMAIN} frontend:3000
     environment:
       - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN}
     depends_on:
