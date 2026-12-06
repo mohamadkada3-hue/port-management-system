@@ -1,0 +1,19 @@
+# --- المرحلة 1: بناء واجهة React ---
+FROM node:20-alpine AS frontend-builder
+WORKDIR /app/frontend
+COPY frontend/package*.json ./
+RUN npm install
+COPY frontend/ .
+RUN npm run build
+
+# --- المرحلة 2: تجهيز خادم Backend ودمج الواجهة وملف قاعدة البيانات ---
+FROM node:20-alpine
+WORKDIR /app
+COPY backend/package*.json ./
+RUN npm install --omit=dev
+COPY backend/ .
+COPY database/init.sql ./init.sql
+COPY --from=frontend-builder /app/frontend/dist ./public
+
+EXPOSE 4000
+CMD ["npm", "start"]

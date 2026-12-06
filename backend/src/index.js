@@ -9,6 +9,24 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+async function initDatabase() {
+    try {
+        await pool.query("SELECT 1 FROM roles LIMIT 1");
+    } catch (err) {
+        if (err.code === "42P01") {
+            const sqlPath = require("path").join(__dirname, "../init.sql");
+            if (require("fs").existsSync(sqlPath)) {
+                console.log("⏳ جاري تهيئة جداول قاعدة البيانات لأول مرة...");
+                const sql = require("fs").readFileSync(sqlPath, "utf8");
+                await pool.query(sql);
+                console.log("✅ تم بناء جميع الجداول والبيانات الأساسية بنجاح!");
+            }
+        } else {
+            console.error("Database check error:", err.message);
+        }
+    }
+}
+
 async function seedDefaultAdmin() {
     try {
         const userCheck = await pool.query("SELECT id FROM users WHERE username = 'admin'");
@@ -119,8 +137,20 @@ app.use('/api/equipment', equipmentRoutes);
 const securityRoutes = require('./routes/security');
 app.use('/api/security', securityRoutes);
 
+const path = require('path');
+const fs = require('fs');
+const publicPath = path.join(__dirname, '../public');
+if (fs.existsSync(publicPath)) {
+    app.use(express.static(publicPath));
+    app.get('*', (req, res, next) => {
+        if (req.path.startsWith('/api')) return next();
+        res.sendFile(path.join(publicPath, 'index.html'));
+    });
+}
+
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, async() => {
     console.log(`🚀 خادم إدارة الميناء يعمل على المنفذ ${PORT}`);
+    await initDatabase();
     await seedDefaultAdmin();
 });
