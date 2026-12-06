@@ -41,9 +41,27 @@ services:
     depends_on:
       - backend
 
+  caddy:
+    image: caddy:2-alpine
+    container_name: port_caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - APP_DOMAIN=${APP_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+      - backend
+
   ngrok:
     image: ngrok/ngrok:latest
     container_name: port_ngrok
+    profiles: ["tunnel"]
     restart: unless-stopped
     command: http --url=${APP_DOMAIN} frontend:3000
     environment:
@@ -71,3 +89,5 @@ services:
 
 volumes:
   postgres_data:
+  caddy_data:
+  caddy_config:
