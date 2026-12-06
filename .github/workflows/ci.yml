@@ -1,4 +1,4 @@
-name: CI - Build & Verify Docker Containers
+name: CI/CD - Build, Verify & Deploy
 
 on:
   push:
@@ -28,3 +28,21 @@ jobs:
 
       - name: Build Backend & Frontend Docker Images
         run: docker compose build backend frontend
+
+  deploy:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.ENABLE_DEPLOY == 'true'
+
+    steps:
+      - name: Deploy to VPS via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            cd ~/port-management-system
+            git pull origin main
+            docker compose up -d --build
+            docker image prune -f
